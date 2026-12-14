@@ -8,6 +8,8 @@ import { formatMoney } from "@/lib/region";
 import { sizeFor } from "@/lib/size";
 import { Photo } from "@/components/store/Photo";
 import { AddToCart } from "@/components/store/AddToCart";
+import { ProductDetails } from "@/components/store/ProductDetails";
+import { flavorOf } from "@/lib/flavor-style";
 import { ProductCard } from "@/components/store/ProductCard";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -31,8 +33,25 @@ export default async function ProductPage({ params }: Props) {
   const [flavors, siblings] = await Promise.all([getFlavorNames(region), getCategoryWithProducts(product.categorySlug, region)]);
   const related = (siblings?.products ?? []).filter((p) => p.id !== product.id && p.available).slice(0, 4);
 
+  const flavor = product.categorySlug === "honey-jars" ? flavorOf(product.name) : null;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description || undefined,
+    image: product.imageUrl || undefined,
+    brand: { "@type": "Brand", name: "T&B Liquid Gold" },
+    offers: {
+      "@type": "Offer",
+      price: (product.price / 100).toFixed(2),
+      priceCurrency: region === "US" ? "USD" : "ILS",
+      availability: product.available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    },
+  };
+
   return (
     <div className="container-page pt-6 md:pt-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-muted">
         <Link href="/" className="hover:text-burgundy">Home</Link>
         <ChevronRight size={14} />
@@ -55,16 +74,17 @@ export default async function ProductPage({ params }: Props) {
             <span className="font-display text-4xl text-burgundy">{formatMoney(product.price, region)}</span>
             {product.size ? <span className="text-muted">{sizeFor(product.size, region)}</span> : null}
           </p>
+          {flavor ? (
+            <p className="mt-5 inline-flex items-center gap-2.5 rounded-full border border-line bg-paper py-1.5 pl-1.5 pr-4 text-sm text-ink/80">
+              <span className="h-6 w-6 rounded-full shadow-[inset_0_-3px_5px_rgb(0_0_0/0.25),inset_0_2px_4px_rgb(255_255_255/0.3)]" style={{ backgroundColor: flavor.color }} />
+              {flavor.note}
+            </p>
+          ) : null}
           {product.description ? <p className="mt-6 text-lg leading-relaxed text-ink/80">{product.description}</p> : null}
 
           <AddToCart key={`${product.id}-${region}`} product={product} flavors={flavors} />
 
-          {product.notes ? (
-            <div className="mt-10 border-t border-line pt-6">
-              <h2 className="eyebrow">Good to know</h2>
-              <p className="mt-3 text-[15px] leading-relaxed text-muted">{product.notes}</p>
-            </div>
-          ) : null}
+          <ProductDetails product={product} region={region} />
         </div>
       </div>
 

@@ -58,9 +58,16 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
           </dl>
         </div>
       ) : null}
-      <Link href="/" className="btn btn-primary btn-lg mt-10">
-        Back to the shop
-      </Link>
+      <div className="mt-10 flex flex-wrap justify-center gap-3">
+        {order ? (
+          <Link href={`/order/${order.number}?key=${order.token}`} className="btn btn-primary btn-lg">
+            Track your order
+          </Link>
+        ) : null}
+        <Link href="/" className={order ? "btn btn-outline btn-lg" : "btn btn-primary btn-lg"}>
+          Back to the shop
+        </Link>
+      </div>
     </div>
   );
 }

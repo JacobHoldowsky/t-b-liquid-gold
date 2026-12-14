@@ -43,6 +43,13 @@ export async function notifyRecipients(region: Region, mode: "order" | "contact"
   return [...new Set(region === "US" ? [...il, ...us] : il)];
 }
 
+function trackButton(order: Order) {
+  const siteUrl = (process.env.SITE_URL || "").replace(/\/$/, "");
+  if (!siteUrl) return "";
+  const href = `${siteUrl}/order/${encodeURIComponent(order.number)}?key=${encodeURIComponent(order.token)}`;
+  return `<p style="text-align:center;margin:26px 0 6px"><a href="${href}" style="display:inline-block;background:${BURGUNDY};color:#fffdf8;text-decoration:none;padding:12px 26px;border-radius:999px;font-size:14px;letter-spacing:.04em">Track your order</a></p>`;
+}
+
 function shell(title: string, subtitle: string, body: string) {
   return `<div style="background:#f7f1e6;padding:28px 12px;font-family:Georgia,'Times New Roman',serif;color:#2b1d17">
   <div style="max-width:600px;margin:0 auto;background:#fffdf8;border:1px solid #eadfcb;border-radius:14px;overflow:hidden">
@@ -121,7 +128,7 @@ export async function sendOrderEmails(order: Order, items: OrderItem[]) {
       send({
         to: [order.customerEmail],
         subject: `Your T&B Liquid Gold order ${order.number}`,
-        html: shell("Thank you for your order", `Order ${esc(order.number)}`, orderBody(order, items, false)),
+        html: shell("Thank you for your order", `Order ${esc(order.number)}`, orderBody(order, items, false) + trackButton(order)),
       }),
     );
   }
@@ -149,7 +156,7 @@ export async function sendStatusEmail(order: Order, headline: string, message: s
   await send({
     to: [order.customerEmail],
     subject: `${headline} — order ${order.number}`,
-    html: shell(headline, `Order ${esc(order.number)}`, `<p>Dear ${esc(order.customerName.trim())},</p><p>${esc(message)}</p><p>Thank you for choosing T&amp;B Liquid Gold!</p>`),
+    html: shell(headline, `Order ${esc(order.number)}`, `<p>Dear ${esc(order.customerName.trim())},</p><p>${esc(message)}</p>${trackButton(order)}<p>Thank you for choosing T&amp;B Liquid Gold!</p>`),
   });
 }
 

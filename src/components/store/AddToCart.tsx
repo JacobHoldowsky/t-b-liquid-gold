@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, ShoppingBag } from "lucide-react";
 import type { ShopProduct } from "@/lib/catalog";
 import { formatMoney, regionInfo } from "@/lib/region";
@@ -15,6 +15,17 @@ export function AddToCart({ product, flavors }: { product: ShopProduct; flavors:
     choosing ? Array.from({ length: product.flavorSlots }, (_, i) => flavors[i % Math.max(flavors.length, 1)] ?? "") : [],
   );
   const [added, setAdded] = useState(false);
+  const mainButton = useRef<HTMLButtonElement>(null);
+  const [showBar, setShowBar] = useState(false);
+
+  // On phones, keep a buy bar pinned to the bottom once the main button scrolls away.
+  useEffect(() => {
+    const el = mainButton.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setShowBar(!entry.isIntersecting && entry.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   if (!product.available) {
     return (
@@ -69,7 +80,7 @@ export function AddToCart({ product, flavors }: { product: ShopProduct; flavors:
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <Qty value={quantity} min={product.minQty} max={product.maxQty} onChange={setQuantity} />
-        <button type="button" onClick={submit} className="btn btn-primary btn-lg min-w-56 flex-1 sm:flex-none">
+        <button ref={mainButton} type="button" onClick={submit} className="btn btn-primary btn-lg min-w-56 flex-1 sm:flex-none">
           {added ? (
             <>
               <Check size={18} /> Added to cart
@@ -83,6 +94,31 @@ export function AddToCart({ product, flavors }: { product: ShopProduct; flavors:
       </div>
       {product.minQty > 1 ? <p className="mt-3 text-sm text-muted">Minimum order is {product.minQty}.</p> : null}
       {product.lowStock != null ? <p className="mt-3 text-sm font-medium text-honey-deep">Only {product.lowStock} left</p> : null}
+
+      <div
+        className={`no-print fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-12px_rgb(42_26_20/0.25)] backdrop-blur transition duration-300 md:hidden ${
+          showBar ? "translate-y-0" : "pointer-events-none translate-y-full"
+        }`}
+        aria-hidden={!showBar}
+      >
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-display text-xl leading-tight">{product.name}</p>
+            <p className="text-sm text-muted">{formatMoney(product.price * quantity, region)}</p>
+          </div>
+          <button type="button" tabIndex={showBar ? 0 : -1} onClick={submit} className="btn btn-primary shrink-0">
+            {added ? (
+              <>
+                <Check size={16} /> Added
+              </>
+            ) : (
+              <>
+                <ShoppingBag size={16} /> Add to cart
+              </>
+            )}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
