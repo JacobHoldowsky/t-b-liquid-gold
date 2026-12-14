@@ -265,3 +265,9 @@
     background: #fff;
   }
 }
+
+@keyframes marquee {
+  to {
+    transform: translateX(-33.3333%);
+  }
+}

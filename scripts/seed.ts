@@ -183,7 +183,7 @@ async function main() {
         {
           slug: "honey-jars", name: "Honey Jar Collection", tagline: "Flavored creamed honeys, by the jar",
           intro: "Our signature creamed honeys — silky, spreadable, and unlike anything you've dipped an apple into.",
-          imageUrl: "/images/honey-stack.jpg", sortOrder: 10,
+          imageUrl: "/images/hero.jpg", sortOrder: 10,
         },
         {
           slug: "gift-packages", name: "Gift Packages", tagline: "Boards and boxes, ready to gift",
