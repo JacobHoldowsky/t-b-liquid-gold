@@ -2,6 +2,7 @@
 export function Seal({ className = "" }: { className?: string }) {
   return (
     <div className={className || "relative"} aria-hidden="true">
+      <div className="h-full w-full overflow-hidden rounded-full">
       <svg viewBox="0 0 200 200" className="h-full w-full animate-[spin_38s_linear_infinite] motion-reduce:animate-none">
         <defs>
           <path id="seal-ring" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" />
@@ -11,6 +12,7 @@ export function Seal({ className = "" }: { className?: string }) {
           <textPath href="#seal-ring">Handcrafted in Israel ✦ All natural ✦ Made with love ✦</textPath>
         </text>
       </svg>
+      </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/images/logo.png" alt="" className="absolute inset-[21%] h-[58%] w-[58%] rounded-full" />
     </div>

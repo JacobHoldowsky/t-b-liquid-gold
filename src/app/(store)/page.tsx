@@ -220,7 +220,7 @@ export default async function HomePage() {
             <div className="relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-3xl bg-paper">
               <Image src="/images/jars-pedestals.jpg" alt="T&B Liquid Gold honey jars" fill sizes="(min-width: 768px) 40vw, 90vw" className="object-cover" />
             </div>
-            <Seal className="absolute -bottom-10 -right-3 h-32 w-32 drop-shadow-xl md:-right-12 md:h-40 md:w-40" />
+            <Seal className="absolute -bottom-10 right-0 h-32 w-32 drop-shadow-xl md:-right-12 md:h-40 md:w-40" />
           </div>
           <div>
             <p className="eyebrow">Our story</p>
