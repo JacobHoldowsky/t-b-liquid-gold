@@ -71,6 +71,7 @@ export function ProductForm({ product, categories }: { product?: Product; catego
                 </span>
               )}
               <input
+                key={p.imageUrl ?? ""}
                 type="file"
                 name="photo"
                 accept="image/*"
