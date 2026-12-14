@@ -14,9 +14,12 @@ export function getStripe(): Stripe {
 }
 
 /**
- * Without Stripe keys (local development / previews) checkout can run in a
- * clearly-labelled practice mode. This can never happen on the live site.
+ * Without Stripe keys checkout can run in a clearly-labelled practice mode:
+ * always in local development, and on a deployed demo only when
+ * DEMO_PRACTICE_CHECKOUT=1 is set on that deployment. The live site has Stripe
+ * keys and never sets the flag, so this can never happen there.
  */
 export function practiceCheckoutAllowed() {
-  return !stripeConfigured() && process.env.NODE_ENV !== "production";
+  if (stripeConfigured()) return false;
+  return process.env.NODE_ENV !== "production" || process.env.DEMO_PRACTICE_CHECKOUT === "1";
 }
