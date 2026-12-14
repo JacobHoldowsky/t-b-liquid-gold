@@ -22,7 +22,9 @@ export function AddToCart({ product, flavors }: { product: ShopProduct; flavors:
   useEffect(() => {
     const el = mainButton.current;
     if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setShowBar(!entry.isIntersecting && entry.boundingClientRect.top < 0));
+    const io = new IntersectionObserver(([entry]) => setShowBar(!entry.isIntersecting && entry.boundingClientRect.top < 200), {
+      rootMargin: "-130px 0px 0px 0px", // the sticky header covers the top of the screen
+    });
     io.observe(el);
     return () => io.disconnect();
   }, []);
